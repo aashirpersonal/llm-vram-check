@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-vram-check"
+version = "0.1.0"
+description = "Zero-dependency CLI to inspect any Hugging Face LLM's exact VRAM & KV-cache memory (Full GQA, Hybrid SWA, DeepSeek MLA)."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "Muhammad Aashir Irshad", email = "hello@seeingml.com"}]
+keywords = ["llm", "vram", "kv-cache", "local-llm", "llama-cpp", "ollama", "quantization", "huggingface", "gpu", "seeingml"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.scripts]
+llm-vram-check = "llm_vram_check.cli:main"
+
+[project.urls]
+Homepage = "https://seeingml.com/tools/llm-rig-lab/"
+"VRAM Calculator" = "https://seeingml.com/tools/llm-vram-calculator/"
+"Visual ML Guides" = "https://seeingml.com/learn/"
+Repository = "https://github.com/aashirpersonal/llm-vram-check"
+Issues = "https://github.com/aashirpersonal/llm-vram-check/issues"
+
+[tool.setuptools.packages.find]
+include = ["llm_vram_check*"]
