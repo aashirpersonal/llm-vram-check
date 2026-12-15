@@ -4,10 +4,10 @@
   "description": "Zero-dependency CLI to inspect any Hugging Face LLM's exact VRAM & KV-cache memory (Full GQA, Hybrid SWA, DeepSeek MLA) from the terminal.",
   "type": "module",
   "bin": {
-    "llm-vram-check": "./bin/llm-vram-check.mjs"
+    "llm-vram-check": "bin/llm-vram-check.js"
   },
   "files": [
-    "bin/llm-vram-check.mjs",
+    "bin/llm-vram-check.js",
     "README.md",
     "LICENSE"
   ],
@@ -31,7 +31,7 @@
   "homepage": "https://seeingml.com/tools/llm-rig-lab/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aashirpersonal/llm-vram-check.git"
+    "url": "git+https://github.com/aashirpersonal/llm-vram-check.git"
   },
   "bugs": {
     "url": "https://github.com/aashirpersonal/llm-vram-check/issues"
