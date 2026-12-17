@@ -1,0 +1,133 @@
+name: Test & Auto-Publish (npm + PyPI)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Parity Tests & Version Check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      needs_npm: ${{ steps.check.outputs.needs_npm }}
+      needs_pypi: ${{ steps.check.outputs.needs_pypi }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Node/Python parity, version sync & em-dash tests
+        run: node tests/parity.mjs
+
+      - name: Check whether current version needs npm or PyPI publish
+        id: check
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+          if npm view "llm-vram-check@${VERSION}" version >/dev/null 2>&1; then
+            echo "npm already has llm-vram-check@${VERSION}; skipping npm publish."
+            echo "needs_npm=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "npm missing llm-vram-check@${VERSION}; will publish to npm."
+            echo "needs_npm=true" >> "$GITHUB_OUTPUT"
+          fi
+
+          PYPI_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://pypi.org/pypi/llm-vram-check/${VERSION}/json")
+          if [ "$PYPI_STATUS" = "200" ]; then
+            echo "PyPI already has llm-vram-check==${VERSION}; skipping PyPI publish."
+            echo "needs_pypi=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "PyPI missing llm-vram-check==${VERSION} (HTTP ${PYPI_STATUS}); will publish to PyPI."
+            echo "needs_pypi=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish-npm:
+    name: Publish to npm (OIDC Trusted Publishing)
+    needs: test
+    if: needs.test.outputs.needs_npm == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24 (npm 11+ OIDC)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Publish to npm with provenance
+        run: |
+          npm --version
+          npm publish --provenance --access public
+
+  build-pypi:
+    name: Build Python Wheel & Sdist
+    needs: test
+    if: needs.test.outputs.needs_pypi == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build and verify distributions
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+
+      - name: Upload built distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: dist/
+
+  publish-pypi:
+    name: Publish to PyPI (OIDC Trusted Publishing)
+    needs: build-pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Download built distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: python-dist
+          path: dist/
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true

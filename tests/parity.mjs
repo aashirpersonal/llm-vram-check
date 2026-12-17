@@ -23,12 +23,20 @@ for (const rel of CHECK_FILES) {
 }
 console.log("PASS: 0 em dashes across all shipped files");
 
-// 2. Version check parity
+// 2. Version sync & CLI --version parity across all 4 declarations
+const pkgVersion = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
+const pyprojectTxt = fs.readFileSync(path.join(ROOT, "pyproject.toml"), "utf8");
+const initPyTxt = fs.readFileSync(path.join(ROOT, "llm_vram_check/__init__.py"), "utf8");
+const pyprojectMatch = pyprojectTxt.match(/^version\s*=\s*"([^"]+)"/m);
+const initPyMatch = initPyTxt.match(/^__version__\s*=\s*"([^"]+)"/m);
+assert.equal(pyprojectMatch?.[1], pkgVersion, "pyproject.toml version must match package.json");
+assert.equal(initPyMatch?.[1], pkgVersion, "llm_vram_check/__init__.py version must match package.json");
+
 const nodeVer = execFileSync("node", [NODE_BIN, "--version"], { encoding: "utf8" }).trim();
 const pyVer = execFileSync(PYTHON_BIN, ["-m", "llm_vram_check.cli", "--version"], { cwd: ROOT, encoding: "utf8" }).trim();
-assert.equal(nodeVer, "llm-vram-check 0.2.0");
+assert.equal(nodeVer, `llm-vram-check ${pkgVersion}`);
 assert.equal(pyVer, nodeVer);
-console.log(`PASS: Version parity (${nodeVer})`);
+console.log(`PASS: Version sync & parity (${nodeVer})`);
 
 // 3. Offline architecture & math parity fixtures covering every 2026 architecture
 const FIXTURES = [
