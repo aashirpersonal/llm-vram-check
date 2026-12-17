@@ -1,21 +1,21 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-vram-check"
-version = "0.1.0"
-description = "Zero-dependency CLI to inspect any Hugging Face LLM's exact VRAM & KV-cache memory (Full GQA, Hybrid SWA, DeepSeek MLA)."
+version = "0.2.0"
+description = "Zero-dependency CLI to inspect any Hugging Face LLM's calibrated VRAM & KV-cache memory (GQA, Hybrid SWA, Gemma 4 KV Sharing, Llama 4 iRoPE, Hybrid SSM/DeltaNet, MLA/DSA, CSA2)."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.9"
 authors = [{name = "Muhammad Aashir Irshad", email = "hello@seeingml.com"}]
-keywords = ["llm", "vram", "kv-cache", "local-llm", "llama-cpp", "ollama", "quantization", "huggingface", "gpu", "seeingml"]
+keywords = ["llm", "vram", "kv-cache", "local-llm", "llama-cpp", "ollama", "strata", "nvfp4", "mxfp4", "quantization", "huggingface", "gpu", "seeingml"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]

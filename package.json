@@ -1,7 +1,7 @@
 {
   "name": "llm-vram-check",
-  "version": "0.1.0",
-  "description": "Zero-dependency CLI to inspect any Hugging Face LLM's exact VRAM & KV-cache memory (Full GQA, Hybrid SWA, DeepSeek MLA) from the terminal.",
+  "version": "0.2.0",
+  "description": "Zero-dependency CLI to inspect any Hugging Face LLM's calibrated VRAM & KV-cache memory (GQA, Hybrid SWA, Gemma 4 KV Sharing, Llama 4 iRoPE, Hybrid SSM/DeltaNet, MLA/DSA, CSA2).",
   "type": "module",
   "bin": {
     "llm-vram-check": "bin/llm-vram-check.js"
@@ -19,7 +19,10 @@
     "llama-cpp",
     "ollama",
     "mlx",
+    "strata",
     "quantization",
+    "nvfp4",
+    "mxfp4",
     "gguf",
     "huggingface",
     "gpu",
